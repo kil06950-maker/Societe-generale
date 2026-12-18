@@ -1,4 +1,7 @@
-
+  GNU nano 9.1       index.html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-wi>
   <title>Wero - Demande de paiement via Wero</ti>
@@ -38,8 +41,7 @@
     .no-results { text-align: center; padding: 2>
   </style>
 </head>
-<body>
-<header role="banner">
+<body><header role="banner">
     <a href="#" aria-label="Wero" style="display>
       <svg viewBox="0 0 106 25" width="106" heig>
         <path d="M80.6379 12.1104C80.6379 5.7884>
@@ -72,8 +74,8 @@
         <div class="results-count" id="resultsCo>
         <div class="bank-list" id="bankList"></d>
         <div class="no-results" id="noResults">O>
-        </div>
-        <div class="qr-view" id="stepQrView">
+      </div>
+      <div class="qr-view" id="stepQrView">
         <div style="text-align:left"><button cla>
         <h1 id="selectedBankName">Banque</h1>
         <p class="subtitle" id="qrInstruction">S>
@@ -83,8 +85,7 @@
       </div>
     </div>
   </main>
-  <script>
-    const banks = [
+  <script>const banks = [
       { name: "BNP Paribas", country: "FR", coun>
       { name: "Crédit Agricole", country: "FR", >
       { name: "Société Générale", country: "FR",>
@@ -116,7 +117,7 @@
         btn.onclick = () => { document.getElemen>
         bankListEl.appendChild(btn);
       });
-       }
+    }
     document.getElementById("backBtn").onclick =>
     document.querySelectorAll(".country-pill").f>
     searchInputEl.addEventListener("input", rend>
@@ -126,8 +127,6 @@
       document.getElementById("tabAll").textCont>
       searchInputEl.placeholder = t.searchPlaceh>
     });
-    renderBanks();
-  </script>
+    renderBanks();</script>
 </body>
 </html>
-          
