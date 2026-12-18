@@ -1,352 +1,97 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wero - Demande de paiement via Wero</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --wero-yellow: #FAF186;
-      --wero-dark: #1D1C1C;
-      --wero-bg: #F7F7F7;
-      --wero-card: #FFFFFF;
-      --wero-border: #E0E0E0;
-      --wero-muted: #666666;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--wero-bg);
-      color: var(--wero-dark);
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Header */
-    header {
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 20px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo-link {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-    }
-
-    /* Language Selector (MUI Outlined Style) */
-    .lang-wrapper {
-      position: relative;
-      min-width: 160px;
-    }
-
-    .lang-label {
-      position: absolute;
-      top: -8px;
-      left: 10px;
-      background: var(--wero-bg);
-      padding: 0 4px;
-      font-size: 11px;
-      color: var(--wero-muted);
-      font-weight: 500;
-      z-index: 1;
-    }
-
-    .lang-select {
-      width: 100%;
-      padding: 8px 32px 8px 12px;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--wero-dark);
-      background-color: transparent;
-      border: 1px solid rgba(0, 0, 0, 0.23);
-      border-radius: 8px;
-      appearance: none;
-      cursor: pointer;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .lang-select:hover {
-      border-color: var(--wero-dark);
-    }
-
-    .lang-arrow {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
-      width: 20px;
-      height: 20px;
-      fill: var(--wero-dark);
-    }
-
-    /* Main Container */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 540px;
-      margin: 16px auto 48px;
-      padding: 0 16px;
-    }
-
-    .card {
-      background: var(--wero-card);
-      border-radius: 20px;
-      padding: 32px 28px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-    }
-
-    h1 {
-      font-size: 24px;
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: var(--wero-muted);
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    /* Country Filter Pills */
-    .country-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-      scrollbar-width: none;
-    }
-    .country-tabs::-webkit-scrollbar { display: none; }
-
-    .country-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--wero-border);
-      background: #FFF;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-
-    .country-pill.active {
-      background: var(--wero-dark);
-      color: #FFF;
-      border-color: var(--wero-dark);
-    }
-
-    /* Search Input */
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 20px;
-      height: 20px;
-      fill: var(--wero-muted);
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 12px 16px 12px 44px;
-      border: 1px solid var(--wero-border);
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .search-input:focus {
-      border-color: var(--wero-dark);
-      box-shadow: 0 0 0 2px rgba(29, 28, 28, 0.1);
-    }
-
-    .results-count {
-      font-size: 12px;
-      color: var(--wero-muted);
-      margin-bottom: 12px;
-      font-weight: 500;
-    }
-
-    /* Bank List */
-    .bank-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .bank-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border: 1px solid var(--wero-border);
-      border-radius: 12px;
-      background: #FFF;
-      cursor: pointer;
-      text-align: left;
-      font-family: inherit;
-      transition: all 0.15s;
-    }
-
-    .bank-item:hover {
-      border-color: var(--wero-dark);
-      background-color: #FAFAFA;
-      transform: translateY(-1px);
-    }
-
-    .bank-info {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .bank-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #FFF;
-    }
-
-    .bank-name {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--wero-dark);
-    }
-
-    .bank-country {
-      font-size: 12px;
-      color: var(--wero-muted);
-    }
-
-    /* Modal QR Code (Step 2) */
-    .qr-view {
-      display: none;
-      text-align: center;
-    }
-
-    .qr-view.active {
-      display: block;
-    }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--wero-dark);
-      cursor: pointer;
-      margin-bottom: 20px;
-    }
-
-    .qr-container {
-      background: var(--wero-yellow);
-      padding: 24px;
-      border-radius: 16px;
-      display: inline-block;
-      margin: 16px 0;
-    }
-
-    .qr-box {
-      background: #FFF;
-      padding: 16px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .no-results {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--wero-muted);
-      font-size: 14px;
-      display: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Site Web</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        nav {
+            background-color: #2c3e50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        .bouton {
+            display: inline-block;
+            padding: 10px 18px;
+            margin-top: 10px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .bouton:hover {
+            background-color: #0056b3;
+        }
+        .bouton-retour {
+            background-color: #28a745;
+        }
+        .bouton-retour:hover {
+            background-color: #1e7e34;
+        }
+    </style>
 </head>
-<body>
+<body id="accueil">
 
-  <header role="banner">
-    <!-- Logo officiel Wero extrait de votre code -->
-    <a class="logo-link" href="#" aria-label="Wero">
-      <svg viewBox="0 0 106 25" width="106" height="25" fill="none" xmlns="http://w3.org">
-        <path d="M80.6379 12.1104C80.6379 5.78843 85.1907 0.0234375 93.0525 0.0234375C100.947 0.0234375 105.5 5.78843 105.5 12.1104C105.5 18.4324 100.947 24.1974 93.0525 24.1974C85.1921 24.1987 80.6379 18.4324 80.6379 12.1104ZM98.5896 12.1104C98.5896 9.06341 96.5582 6.24712 93.0539 6.24712C89.581 6.24712 87.5183 9.06477 87.5183 12.1104C87.5183 15.1574 89.5824 17.9737 93.0539 17.9737C96.5582 17.9737 98.5896 15.1574 98.5896 12.1104Z" fill="#1D1C1C"/>
-        <path d="M75.8041 16.5986C78.4252 15.1242 79.9964 12.3079 79.9964 9.19539C79.9964 4.57712 76.6218 0.645508 71.381 0.645508H60.3752V23.5758H67.1887V17.7125H68.4664L72.3639 23.5758H80.3896L75.8041 16.5986ZM70.0063 12.4376H67.1887V5.95182H70.0391C71.8738 5.95182 73.0533 7.42617 73.0533 9.19539C73.0533 10.9633 71.8411 12.4376 70.0063 12.4376Z" fill="#1D1C1C"/>
-        <path d="M29.2717 0.621094L25.1845 14.2875L21.1956 0.621094H15.7691L11.7474 14.2875L7.69293 0.621094H0.5L8.73863 23.5077H14.6565L18.4817 11.0508L22.2754 23.5077H28.226L36.4647 0.621094H29.2717Z" fill="#1D1C1C"/>
-        <path d="M46.7742 17.9171C46.7688 17.9171 46.7633 17.9171 46.7578 17.9171C44.2091 17.9171 42.4222 16.3963 41.655 14.3827H58.8844V11.8827C58.8844 5.29172 54.0913 0.0234375 46.7578 0.0234375C39.2918 0.0234375 34.6313 5.52264 34.6313 12.1104C34.6313 18.6981 39.2918 24.1974 46.7578 24.1974C52.6604 24.1974 56.8358 21.1639 58.3161 16.5781H51.4043C50.5625 17.4342 48.9261 17.9171 46.7742 17.9171ZM46.7578 5.83988C49.6035 5.83988 51.4903 7.51503 52.0014 9.83988H41.5143C42.0254 7.51503 43.9122 5.83988 46.7578 5.83988Z" fill="#1D1C1C"/>
-      </svg>
-    </a>
+    <!-- Menu de navigation en haut -->
+    <nav>
+        <a href="#accueil">Accueil</a>
+        <a href="#apropos">À propos</a>
+        <a href="#contact">Contact</a>
+    </nav>
 
-    <!-- Sélecteur de langue -->
-    <div class="lang-wrapper">
-      <label class="lang-label" for="langSelect" id="langLabel">Sélectionnez la langue</label>
-      <select class="lang-select" id="langSelect">
-        <option value="fr" selected>Français</option>
-        <option value="en">English</option>
-        <option value="de">Deutsch</option>
-      </select>
-      <svg class="lang-arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
-    </div>
-  </header>
+    <!-- Section 1 : Accueil -->
+    <section>
+        <h1>Bienvenue sur ma page web !</h1>
+        <p>Ceci est mon site créé avec Termux et hébergé sur GitHub pour le partager avec mon amie.</p>
+        <a href="#contact" class="bouton">Aller à la section Contact</a>
+    </section>
 
-  <main>
-    <div class="card">
-      <!-- ÉTAPE 1 : Sélection de la banque -->
-      <div id="stepBankSelect">
-        <h1 id="pageTitle">Sélectionnez votre banque</h1>
-        <p class="subtitle" id="pageDesc">Une personne vous demande un paiement. Consultez les détails et payez avec Wero.</p>
+    <!-- Section 2 : À propos -->
+    <section id="apropos">
+        <h2>À propos de ce projet</h2>
+        <p>Cette page utilise des liens internes (appelés ancres) qui permettent de naviguer d'une partie à l'autre sans avoir besoin de plusieurs fichiers.</p>
+        <p>Tu peux aussi visiter un lien externe : <a href="https://wikipedia.org" target="_blank">Ouvrir Wikipédia</a>.</p>
+    </section>
 
-        <div class="country-tabs" id="countryTabs">
-          <button class="country-pill active" data-country="ALL" id="tabAll">Toutes les banques</button>
-          <button class="country-pill" data-country="FR" id="tabFR">France</button>
-          <button class="country-pill" data-country="DE" id="tabDE">Allemagne</button>
-          <button class="country-pill" data-country="BE" id="tabBE">Belgique</button>
-        </div>
+    <!-- Section 3 : Contact -->
+    <section id="contact">
+        <h2>Me contacter</h2>
+        <p>Bravo, le lien a bien fonctionné ! Tu es arrivée en bas de la page.</p>
+        <a href="#accueil" class="bouton bouton-retour">Remonter en haut</a>
+    </section>
 
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24">
-            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-          </svg>
-          
+</body>
+</html>
