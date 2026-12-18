@@ -1,97 +1,41 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Site Web</title>
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 650px;
-            margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
-            background-color: #f4f4f9;
-            color: #333;
-        }
-        nav {
-            background-color: #2c3e50;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin: 0 15px;
-            font-weight: bold;
-        }
-        nav a:hover {
-            text-decoration: underline;
-        }
-        section {
-            background: white;
-            padding: 25px;
-            margin-bottom: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        h1, h2 {
-            color: #2c3e50;
-        }
-        .bouton {
-            display: inline-block;
-            padding: 10px 18px;
-            margin-top: 10px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-        .bouton:hover {
-            background-color: #0056b3;
-        }
-        .bouton-retour {
-            background-color: #28a745;
-        }
-        .bouton-retour:hover {
-            background-color: #1e7e34;
-        }
-    </style>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-wi>
+  <title>Wero - Demande de paiement via Wero</ti>
+  <link href="https://googleapis.com" rel="style>
+  <style>
+    :root { --wero-yellow: #FAF186; --wero-dark:>
+    * { box-sizing: border-box; margin: 0; paddi>
+    body { font-family: 'Plus Jakarta Sans', -ap>
+    header { width: 100%; max-width: 1100px; mar>
+    .lang-wrapper { position: relative; min-widt>
+    .lang-label { position: absolute; top: -8px;>
+    .lang-select { width: 100%; padding: 8px 32p>
+    .lang-arrow { position: absolute; right: 10p>
+    main { flex: 1; width: 100%; max-width: 540p>
+    .card { background: var(--wero-card); border>
+    h1 { font-size: 24px; font-weight: 800; text>
+    .subtitle { font-size: 14px; color: var(--we>
+    .country-tabs { display: flex; gap: 8px; ove>
+    .country-pill { padding: 6px 14px; border-ra>
+    .country-pill.active { background: var(--wer>
+    .search-box { position: relative; margin-bot>
+    .search-icon { position: absolute; left: 14p>
+    .search-input { width: 100%; padding: 12px 1>
+    .results-count { font-size: 12px; color: var>
+    .bank-list { display: flex; flex-direction: >
+    .bank-item { display: flex; align-items: cen>
+    .bank-item:hover { border-color: var(--wero->
+    .bank-info { display: flex; align-items: cen>
+    .bank-badge { width: 38px; height: 38px; bor>
+    .bank-name { font-weight: 600; font-size: 15>
+    .bank-country { font-size: 12px; color: var(>
+    .qr-view { display: none; text-align: center>
+    .qr-view.active { display: block; }
+    .back-btn { display: inline-flex; align-item>
+    .qr-container { background: var(--wero-yello>
+    .qr-box { background: #FFF; padding: 16px; b>
+    .no-results { text-align: center; padding: 2>
+  </style>
 </head>
-<body id="accueil">
-
-    <!-- Menu de navigation en haut -->
-    <nav>
-        <a href="#accueil">Accueil</a>
-        <a href="#apropos">À propos</a>
-        <a href="#contact">Contact</a>
-    </nav>
-
-    <!-- Section 1 : Accueil -->
-    <section>
-        <h1>Bienvenue sur ma page web !</h1>
-        <p>Ceci est mon site créé avec Termux et hébergé sur GitHub pour le partager avec mon amie.</p>
-        <a href="#contact" class="bouton">Aller à la section Contact</a>
-    </section>
-
-    <!-- Section 2 : À propos -->
-    <section id="apropos">
-        <h2>À propos de ce projet</h2>
-        <p>Cette page utilise des liens internes (appelés ancres) qui permettent de naviguer d'une partie à l'autre sans avoir besoin de plusieurs fichiers.</p>
-        <p>Tu peux aussi visiter un lien externe : <a href="https://wikipedia.org" target="_blank">Ouvrir Wikipédia</a>.</p>
-    </section>
-
-    <!-- Section 3 : Contact -->
-    <section id="contact">
-        <h2>Me contacter</h2>
-        <p>Bravo, le lien a bien fonctionné ! Tu es arrivée en bas de la page.</p>
-        <a href="#accueil" class="bouton bouton-retour">Remonter en haut</a>
-    </section>
-
-</body>
-</html>
+<body>
