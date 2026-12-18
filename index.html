@@ -39,3 +39,95 @@
   </style>
 </head>
 <body>
+<header role="banner">
+    <a href="#" aria-label="Wero" style="display>
+      <svg viewBox="0 0 106 25" width="106" heig>
+        <path d="M80.6379 12.1104C80.6379 5.7884>
+        <path d="M75.8041 16.5986C78.4252 15.124>
+        <path d="M29.2717 0.621094L25.1845 14.28>
+        <path d="M46.7742 17.9171C46.7688 17.917>
+      </svg>
+    </a>
+    <div class="lang-wrapper">
+      <label class="lang-label" for="langSelect">
+      <select class="lang-select" id="langSelect>
+      <svg class="lang-arrow" viewBox="0 0 24 24>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <div id="stepBankSelect">
+        <h1 id="pageTitle">Sélectionnez votre ba>
+        <p class="subtitle" id="pageDesc">Une pe>
+        <div class="country-tabs">
+          <button class="country-pill active" da>
+          <button class="country-pill" data-coun>
+          <button class="country-pill" data-coun>
+          <button class="country-pill" data-coun>
+        </div>
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 >
+          <input type="text" class="search-input>
+        </div>
+        <div class="results-count" id="resultsCo>
+        <div class="bank-list" id="bankList"></d>
+        <div class="no-results" id="noResults">O>
+        </div>
+        <div class="qr-view" id="stepQrView">
+        <div style="text-align:left"><button cla>
+        <h1 id="selectedBankName">Banque</h1>
+        <p class="subtitle" id="qrInstruction">S>
+        <div class="qr-container"><div class="qr>
+          <svg width="180" height="180" viewBox=>
+        </div></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const banks = [
+      { name: "BNP Paribas", country: "FR", coun>
+      { name: "Crédit Agricole", country: "FR", >
+      { name: "Société Générale", country: "FR",>
+      { name: "Banque Populaire", country: "FR",>
+      { name: "Caisse d'Epargne", country: "FR",>
+      { name: "Crédit Mutuel", country: "FR", co>
+      { name: "La Banque Postale", country: "FR">
+      { name: "Sparkasse", country: "DE", countr>
+      { name: "Volksbanken Raiffeisenbanken", co>
+      { name: "KBC / CBC", country: "BE", countr>
+    ];
+    const i18n = {
+      fr: { langLabel: "Sélectionnez la langue",>
+      en: { langLabel: "Select language", pageTi>
+      de: { langLabel: "Sprache auswählen", page>
+    };
+    let currentCountry = "ALL", currentLang = "f>
+    const bankListEl = document.getElementById(">
+    function renderBanks() {
+      const query = searchInputEl.value.toLowerC>
+      const filtered = banks.filter(b => (curren>
+      bankListEl.innerHTML = "";
+      resultsCountEl.textContent = i18n[currentL>
+      noResultsEl.style.display = filtered.lengt>
+      filtered.forEach(bank => {
+        const btn = document.createElement("butt>
+        btn.className = "bank-item";
+        btn.innerHTML = `<div class="bank-info">>
+        btn.onclick = () => { document.getElemen>
+        bankListEl.appendChild(btn);
+      });
+       }
+    document.getElementById("backBtn").onclick =>
+    document.querySelectorAll(".country-pill").f>
+    searchInputEl.addEventListener("input", rend>
+    document.getElementById("langSelect").addEve>
+      currentLang = e.target.value; const t = i1>
+      document.getElementById("langLabel").textC>
+      document.getElementById("tabAll").textCont>
+      searchInputEl.placeholder = t.searchPlaceh>
+    });
+    renderBanks();
+  </script>
+</body>
+</html>
+          
