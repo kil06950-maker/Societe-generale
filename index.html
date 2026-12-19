@@ -49,7 +49,7 @@
       position: absolute; right: 10px; top: 50%;
       transform: translateY(-50%); width: 16px; height: 16px; pointer-events: none;
     }
-              main { flex: 1; width: 100%; max-width: 540px; }
+        main { flex: 1; width: 100%; max-width: 540px; }
     .card {
       background: var(--wero-card);
       border-radius: 20px;
@@ -77,7 +77,7 @@
     }
     .search-input:focus { border-color: var(--wero-dark); }
     .results-count { font-size: 12px; color: var(--wero-gray); margin-bottom: 12px; font-weight: 500; }
-    .bank-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    .bank-list { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
     .bank-item {
       display: flex; align-items: center; justify-content: space-between;
       width: 100%; padding: 12px 16px; background: #FFF;
@@ -87,23 +87,33 @@
     .bank-item:hover { border-color: var(--wero-dark); background: #FAFAFA; transform: translateY(-1px); }
     .bank-info { display: flex; align-items: center; gap: 14px; }
     .bank-badge {
-      width: 42px; height: 42px; border-radius: 10px;
+      width: 44px; height: 44px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      color: #FFF; font-weight: 800; font-size: 13px; flex-shrink: 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      overflow: hidden; flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.08);
     }
     .bank-name { font-weight: 700; font-size: 15px; color: var(--wero-dark); }
     .bank-country { font-size: 12px; color: var(--wero-gray); margin-top: 2px; }
-    .qr-view { display: none; text-align: center; }
-    .qr-view.active { display: block; }
+    .confirm-view { display: none; text-align: center; padding: 10px 0; }
+    .confirm-view.active { display: block; }
     .back-btn {
       display: inline-flex; align-items: center; gap: 6px;
       background: none; border: none; color: var(--wero-gray);
-      font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 16px; font-family: inherit;
+      font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 20px; font-family: inherit;
     }
     .back-btn:hover { color: var(--wero-dark); }
-    .qr-container { background: var(--wero-yellow); padding: 24px; border-radius: 18px; display: inline-block; margin-top: 10px; }
-    .qr-box { background: #FFF; padding: 16px; border-radius: 12px; display: inline-block; }
+    .selected-logo-box {
+      width: 72px; height: 72px; border-radius: 18px;
+      margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 1px solid var(--wero-border);
+    }
+    .action-btn {
+      display: inline-block; width: 100%; padding: 14px 20px; margin-top: 16px;
+      background: var(--wero-dark); color: var(--wero-yellow);
+      border: none; border-radius: 12px; font-weight: 700; font-size: 15px;
+      cursor: pointer; font-family: inherit; transition: opacity 0.2s;
+    }
+    .action-btn:hover { opacity: 0.9; }
     .no-results { text-align: center; padding: 24px; color: var(--wero-gray); font-size: 14px; display: none; }
   </style>
 </head>
@@ -155,119 +165,97 @@
         <div class="no-results" id="noResults">Aucune banque trouvée pour cette recherche.</div>
       </div>
 
-      <div class="qr-view" id="stepQrView">
+      <div class="confirm-view" id="stepConfirmView">
         <div style="text-align:left">
           <button class="back-btn" id="backBtn">← Changer de banque</button>
         </div>
+        <div class="selected-logo-box" id="selectedBankLogo"></div>
         <h1 id="selectedBankName">Banque</h1>
-        <p class="subtitle" id="qrInstruction">Scannez ce QR code avec votre application bancaire pour valider le paiement Wero.</p>
-        <div class="qr-container">
-          <div class="qr-box">
-            <svg width="180" height="180" viewBox="0 0 100 100" fill="#111827">
-              <rect x="10" y="10" width="25" height="25" rx="3"/>
-              <rect x="15" y="15" width="15" height="15" fill="#FFF"/>
-              <rect x="18" y="18" width="9" height="9"/>
-              <rect x="65" y="10" width="25" height="25" rx="3"/>
-              <rect x="70" y="15" width="15" height="15" fill="#FFF"/>
-              <rect x="73" y="18" width="9" height="9"/>
-              <rect x="10" y="65" width="25" height="25" rx="3"/>
-              <rect x="15" y="70" width="15" height="15" fill="#FFF"/>
-              <rect x="18" y="73" width="9" height="9"/>
-              <rect x="42" y="12" width="6" height="18"/>
-              <rect x="52" y="20" width="8" height="8"/>
-              <rect x="12" y="42" width="18" height="6"/>
-              <rect x="38" y="38" width="24" height="24" rx="4" fill="#FAF186" stroke="#111827" stroke-width="3"/>
-              <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif">W</text>
-              <rect x="68" y="42" width="20" height="6"/>
-              <rect x="44" y="68" width="6" height="20"/>
-              <rect x="56" y="72" width="14" height="6"/>
-              <rect x="76" y="68" width="12" height="20"/>
-            </svg>
-          </div>
-        </div>
+        <p class="subtitle" id="confirmInstruction">Vous avez sélectionné votre établissement bancaire pour votre demande Wero.</p>
+        <button type="button" class="action-btn" id="continueBtn">Continuer vers ma banque</button>
       </div>
     </div>
   </main>
     <script>
     const banks = [
       {
-        name: "BNP Paribas", country: "FR", countryName: "France", color: "#00915A",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#FFF"/></svg>`
+        name: "BNP Paribas", country: "FR", countryName: "France", bg: "#007A3E",
+        logo: `<svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" fill="#007A3E"/><path d="M56 16C68 18 76 22 85 21C82 26 80 28 81 36C79 41 78 44 77 45C77 37 76 32 74 30C68 34 65 36 62 36C65 32 67 29 68 27C60 27 54 28 50 30C55 26 62 24 69 23C64 20 60 18 56 16Z" fill="#FFF"/><path d="M21 38C29 37 35 36 43 32C41 35 40 37 40 37C46 38 51 40 55 43C48 41 42 41 37 41C35 45 34 48 34 51C33 47 32 45 32 43C27 46 23 49 21 54C22 48 25 43 29 40C25 39 23 39 21 38Z" fill="#FFF"/><path d="M20 57C21 62 22 65 24 68C27 67 28 67 30 66C28 69 27 71 27 73C30 75 32 76 35 77C31 77 28 77 26 76C26 78 26 80 26 81C24 79 22 76 21 74C18 72 16 71 15 70C17 69 18 69 19 68C19 64 19 61 20 57Z" fill="#FFF"/><path d="M40 77C44 77 47 76 51 71C51 73 51 74 51 75C54 74 56 72 58 71C56 74 54 76 52 77C52 78 52 79 52 80C50 79 49 79 47 79C44 81 42 82 40 83C42 81 43 80 44 79C42 78 41 78 40 77Z" fill="#FFF"/></svg>`
       },
       {
-        name: "Crédit Agricole", country: "FR", countryName: "France", color: "#007D8F",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 17L12 6L20 17H15L12 12.5L9 17H4Z" fill="#FFF"/><rect x="4" y="19" width="16" height="2.5" fill="#E2001A"/></svg>`
+        name: "Crédit Agricole", country: "FR", countryName: "France", bg: "#FFFFFF",
+        logo: `<svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFF"/><path d="M42 54L51 35H60L70 59H62L55 41L49 54H42Z" fill="#006A4E"/><path d="M46 39C45 35 42 34 37 35C28 37 24 44 24 51C24 59 31 62 39 61C51 59 64 49 75 40V47C64 56 50 66 37 67C26 68 18 62 18 51C18 40 27 31 39 29C44 28 46 31 46 39Z" fill="#009597"/><path d="M62 39L75 31V37L64 43L62 39Z" fill="#E30613"/><rect x="19" y="71" width="53" height="5" fill="#006A4E"/></svg>`
       },
       {
-        name: "Société Générale", country: "FR", countryName: "France", color: "#111827",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="9" fill="#E60028"/><rect x="3" y="12" width="18" height="9" fill="#111827"/><rect x="6" y="11" width="12" height="2" fill="#FFF"/></svg>`
+        name: "Société Générale", country: "FR", countryName: "France", bg: "#FFFFFF",
+        logo: `<svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFF"/><rect x="16" y="16" width="68" height="34" fill="#E61E3C"/><rect x="16" y="50" width="68" height="34" fill="#231F20"/><rect x="28" y="47.5" width="44" height="5" fill="#FFF"/></svg>`
       },
       {
-        name: "Banque Populaire", country: "FR", countryName: "France", color: "#005596",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 18L12 5L18 18H6Z" stroke="#FFF" stroke-width="2.5"/><path d="M9 14H15" stroke="#FFF" stroke-width="2"/></svg>`
+        name: "Caisse d'Epargne", country: "FR", countryName: "France", bg: "#FFFFFF",
+        logo: `<svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFF"/><circle cx="50" cy="50" r="44" fill="#E30613"/><path d="M68 16C48 25 32 36 28 49C25 60 30 70 38 77L60 40H54L36 69C31 63 29 55 32 47C36 37 49 28 65 21L68 16Z" fill="#FFF"/><rect x="24" y="40" width="16" height="3" fill="#FFF"/><rect x="19" y="45" width="21" height="3" fill="#FFF"/><rect x="16" y="50" width="23" height="3" fill="#FFF"/><circle cx="60" cy="51" r="2.2" fill="#FFF"/><path d="M65 44L72 51L65 58L62 55L66 51L62 47L65 44Z" fill="#FFF"/><path d="M54 64H68L65 68H51L54 64Z" fill="#FFF"/><path d="M48 73H72L69 77H45L48 73Z" fill="#FFF"/></svg>`
       },
       {
-        name: "Caisse d'Epargne", country: "FR", countryName: "France", color: "#E2001A",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#FFF" stroke-width="2.5"/><path d="M12 8V16M8 12H16" stroke="#FFF" stroke-width="2"/></svg>`
+        name: "Crédit Mutuel", country: "FR", countryName: "France", bg: "#E30613",
+        logo: `<svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#E30613"/><circle cx="50" cy="34" r="18" fill="#FFF"/><circle cx="34" cy="64" r="18" fill="#FFF"/><circle cx="66" cy="64" r="18" fill="#FFF"/><path d="M36 47A18 18 0 0 0 50 52A18 18 0 0 1 50 68" stroke="#E30613" stroke-width="4.5" fill="none"/><path d="M66 46A18 18 0 0 0 50 52" stroke="#E30613" stroke-width="4.5" fill="none"/></svg>`
       },
       {
-        name: "Crédit Mutuel", country: "FR", countryName: "France", color: "#003B70",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 18V7L12 13L20 7V18" stroke="#FFF" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+        name: "Banque Populaire", country: "FR", countryName: "France", bg: "#005596",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M6 18L12 5L18 18H6Z" stroke="#FFF" stroke-width="2.5"/><path d="M9 14H15" stroke="#FFF" stroke-width="2"/></svg>`
       },
       {
-        name: "La Banque Postale", country: "FR", countryName: "France", color: "#003DA5",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 13L21 6L14 18L11 14L3 13Z" fill="#FAF186"/></svg>`
+        name: "La Banque Postale", country: "FR", countryName: "France", bg: "#003DA5",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M3 13L21 6L14 18L11 14L3 13Z" fill="#FAF186"/></svg>`
       },
       {
-        name: "CIC", country: "FR", countryName: "France", color: "#004F9F",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="11" font-family="sans-serif">CIC</text></svg>`
+        name: "CIC", country: "FR", countryName: "France", bg: "#004F9F",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="10" font-family="sans-serif">CIC</text></svg>`
       },
       {
-        name: "Hello bank!", country: "FR", countryName: "France", color: "#00A8E8",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12" font-family="sans-serif">H!</text></svg>`
+        name: "Hello bank!", country: "FR", countryName: "France", bg: "#00A8E8",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="11" font-family="sans-serif">H!</text></svg>`
       },
       {
-        name: "Monabanq", country: "FR", countryName: "France", color: "#E5005B",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" fill="#FFF"/><circle cx="12" cy="12" r="2.5" fill="#E5005B"/></svg>`
+        name: "Monabanq", country: "FR", countryName: "France", bg: "#E5005B",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" fill="#FFF"/><circle cx="12" cy="12" r="2.5" fill="#E5005B"/></svg>`
       },
-                  {
-        name: "Sparkasse", country: "DE", countryName: "Deutschland", color: "#FF0000",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.5" fill="#FFF"/><path d="M8 14C8 11.5 16 11.5 16 15C16 18 8 18 8 15" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg>`
-      },
-      {
-        name: "Volksbanken Raiffeisenbanken", country: "DE", countryName: "Deutschland", color: "#003781",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 7L12 18L19 7" stroke="#FF6200" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            {
+        name: "Sparkasse", country: "DE", countryName: "Deutschland", bg: "#FF0000",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.5" fill="#FFF"/><path d="M8 14C8 11.5 16 11.5 16 15C16 18 8 18 8 15" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg>`
       },
       {
-        name: "Deutsche Bank", country: "DE", countryName: "Deutschland", color: "#0018A8",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#FFF" stroke-width="2.2"/><line x1="8" y1="16" x2="16" y2="8" stroke="#FFF" stroke-width="2.5"/></svg>`
+        name: "Volksbanken Raiffeisenbanken", country: "DE", countryName: "Deutschland", bg: "#003781",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M5 7L12 18L19 7" stroke="#FF6200" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       },
       {
-        name: "Postbank", country: "DE", countryName: "Deutschland", color: "#FFCC00",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#0018A8" font-weight="800" font-size="11" font-family="sans-serif">PB</text></svg>`
+        name: "Deutsche Bank", country: "DE", countryName: "Deutschland", bg: "#0018A8",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#FFF" stroke-width="2.2"/><line x1="8" y1="16" x2="16" y2="8" stroke="#FFF" stroke-width="2.5"/></svg>`
       },
       {
-        name: "KBC / CBC", country: "BE", countryName: "België / Belgique", color: "#00ADEE",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="10" font-family="sans-serif">KBC</text></svg>`
+        name: "Postbank", country: "DE", countryName: "Deutschland", bg: "#FFCC00",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#0018A8" font-weight="800" font-size="10" font-family="sans-serif">PB</text></svg>`
       },
       {
-        name: "Belfius", country: "BE", countryName: "België / Belgique", color: "#C30045",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="12" height="6" rx="2" fill="#FFF"/><rect x="6" y="13" width="12" height="6" rx="2" fill="#FFF"/></svg>`
+        name: "KBC / CBC", country: "BE", countryName: "België / Belgique", bg: "#00ADEE",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="9" font-family="sans-serif">KBC</text></svg>`
       },
       {
-        name: "BNP Paribas Fortis", country: "BE", countryName: "België / Belgique", color: "#00915A",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z" fill="#FFF"/></svg>`
+        name: "Belfius", country: "BE", countryName: "België / Belgique", bg: "#C30045",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="12" height="6" rx="2" fill="#FFF"/><rect x="6" y="13" width="12" height="6" rx="2" fill="#FFF"/></svg>`
       },
       {
-        name: "ING Belgique", country: "BE", countryName: "België / Belgique", color: "#FF6200",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="11" font-family="sans-serif">ING</text></svg>`
+        name: "BNP Paribas Fortis", country: "BE", countryName: "België / Belgique", bg: "#007A3E",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z" fill="#FFF"/></svg>`
       },
       {
-        name: "ING Nederland", country: "NL", countryName: "Nederland", color: "#FF6200",
-        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#FFF" stroke-width="2.5"/><text x="12" y="15" text-anchor="middle" fill="#FFF" font-weight="800" font-size="8" font-family="sans-serif">NL</text></svg>`
+        name: "ING Belgique", country: "BE", countryName: "België / Belgique", bg: "#FF6200",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="10" font-family="sans-serif">ING</text></svg>`
+      },
+      {
+        name: "ING Nederland", country: "NL", countryName: "Nederland", bg: "#FF6200",
+        logo: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#FFF" stroke-width="2.5"/><text x="12" y="15" text-anchor="middle" fill="#FFF" font-weight="800" font-size="7" font-family="sans-serif">NL</text></svg>`
       }
     ];
-                const i18n = {
+          const i18n = {
       fr: {
         langLabel: "Langue",
         pageTitle: "Sélectionnez votre banque",
@@ -276,7 +264,8 @@
         searchPlaceholder: "Rechercher votre banque...",
         countText: (n) => `${n} banque${n > 1 ? 's' : ''} disponible${n > 1 ? 's' : ''}`,
         backBtn: "← Changer de banque",
-        qrInstruction: "Scannez ce QR code avec votre application bancaire pour valider le paiement Wero."
+        confirmInstruction: "Vous avez sélectionné votre établissement bancaire pour votre demande Wero.",
+        continueBtn: "Continuer vers ma banque"
       },
       en: {
         langLabel: "Language",
@@ -286,7 +275,8 @@
         searchPlaceholder: "Search for your bank...",
         countText: (n) => `${n} bank${n > 1 ? 's' : ''} available`,
         backBtn: "← Change bank",
-        qrInstruction: "Scan this QR code with your banking app to authorize the Wero payment."
+        confirmInstruction: "You have selected your banking institution for your Wero request.",
+        continueBtn: "Continue to my bank"
       },
       de: {
         langLabel: "Sprache",
@@ -296,7 +286,8 @@
         searchPlaceholder: "Bank suchen...",
         countText: (n) => `${n} Bank${n > 1 ? 'en' : ''} verfügbar`,
         backBtn: "← Bank ändern",
-        qrInstruction: "Scannen Sie diesen QR-Code mit Ihrer Banking-App, um die Wero-Zahlung zu bestätigen."
+        confirmInstruction: "Sie haben Ihr Bankinstitut für Ihre Wero-Anfrage ausgewählt.",
+        continueBtn: "Weiter zu meiner Bank"
       }
     };
 
@@ -326,7 +317,7 @@
         btn.className = "bank-item";
         btn.innerHTML = `
           <div class="bank-info">
-            <div class="bank-badge" style="background-color: ${bank.color};">
+            <div class="bank-badge" style="background-color: ${bank.bg};">
               ${bank.logo}
             </div>
             <div>
@@ -340,15 +331,18 @@
         `;
         btn.onclick = () => {
           document.getElementById("selectedBankName").textContent = bank.name;
+          const logoContainer = document.getElementById("selectedBankLogo");
+          logoContainer.style.backgroundColor = bank.bg;
+          logoContainer.innerHTML = bank.logo;
           document.getElementById("stepBankSelect").style.display = "none";
-          document.getElementById("stepQrView").classList.add("active");
+          document.getElementById("stepConfirmView").classList.add("active");
         };
         bankListEl.appendChild(btn);
       });
     }
 
     document.getElementById("backBtn").onclick = () => {
-      document.getElementById("stepQrView").classList.remove("active");
+      document.getElementById("stepConfirmView").classList.remove("active");
       document.getElementById("stepBankSelect").style.display = "block";
     };
 
@@ -371,7 +365,8 @@
       document.getElementById("pageDesc").textContent = t.pageDesc;
       document.getElementById("tabAll").textContent = t.tabAll;
       document.getElementById("backBtn").textContent = t.backBtn;
-      document.getElementById("qrInstruction").textContent = t.qrInstruction;
+      document.getElementById("confirmInstruction").textContent = t.confirmInstruction;
+      document.getElementById("continueBtn").textContent = t.continueBtn;
       searchInputEl.placeholder = t.searchPlaceholder;
       renderBanks();
     });
