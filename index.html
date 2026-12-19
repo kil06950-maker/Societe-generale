@@ -167,7 +167,8 @@
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: var(--wero-yellow);
+      background: #FFFFFF;
+      border: 1px solid var(--wero-border);
       color: var(--wero-dark);
       font-weight: 800;
       font-size: 14px;
@@ -175,6 +176,13 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .bank-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
     .bank-name {
       font-weight: 600;
@@ -296,9 +304,10 @@
               <rect x="136" y="24" width="20" height="20" fill="#141414"/>
               <rect x="12" y="124" width="44" height="44" rx="4" stroke="#141414" stroke-width="8"/>
               <rect x="24" y="136" width="20" height="20" fill="#141414"/>
+                            <rect x="24" y="136" width="20" height="20" fill="#141414"/>
               <rect x="72" y="12" width="12" height="12" fill="#141414"/>
               <rect x="96" y="12" width="12" height="24" fill="#141414"/>
-                            <rect x="72" y="48" width="24" height="12" fill="#141414"/>
+              <rect x="72" y="48" width="24" height="12" fill="#141414"/>
               <rect x="12" y="72" width="12" height="24" fill="#141414"/>
               <rect x="36" y="72" width="24" height="12" fill="#141414"/>
               <rect x="72" y="72" width="36" height="36" rx="4" fill="#141414"/>
@@ -319,27 +328,28 @@
       </div>
     </div>
   </main>
-    <script>
+
+  <script>
     const BANKS = [
-      { name: "BNP Paribas", badge: "BN", country: "FR" },
-      { name: "Crédit Agricole", badge: "CA", country: "FR" },
-      { name: "Société Générale", badge: "SG", country: "FR" },
-      { name: "Banque Populaire", badge: "BP", country: "FR" },
-      { name: "Caisse d'Épargne", badge: "CE", country: "FR" },
-      { name: "Crédit Mutuel", badge: "CM", country: "FR" },
-      { name: "CIC", badge: "CI", country: "FR" },
-      { name: "La Banque Postale", badge: "LP", country: "FR" },
-      { name: "Hello bank!", badge: "HB", country: "FR" },
-      { name: "LCL", badge: "LC", country: "FR" },
-      { name: "Sparkasse", badge: "SP", country: "DE" },
-      { name: "Volksbanken Raiffeisenbanken", badge: "VR", country: "DE" },
-      { name: "Deutsche Bank", badge: "DB", country: "DE" },
-      { name: "Postbank", badge: "PB", country: "DE" },
-      { name: "ING Deutschland", badge: "IN", country: "DE" },
-      { name: "KBC / CBC", badge: "KB", country: "BE" },
-      { name: "Belfius", badge: "BE", country: "BE" },
-      { name: "BNP Paribas Fortis", badge: "BF", country: "BE" },
-      { name: "ING Belgique", badge: "IG", country: "BE" }
+      { name: "BNP Paribas", badge: "BN", logo: "logos/bnp.png", country: "FR" },
+      { name: "Crédit Agricole", badge: "CA", logo: "logos/ca.png", country: "FR" },
+      { name: "Société Générale", badge: "SG", logo: "logos/sg.png", country: "FR" },
+      { name: "Banque Populaire", badge: "BP", logo: "logos/bp.png", country: "FR" },
+      { name: "Caisse d'Épargne", badge: "CE", logo: "logos/ce.png", country: "FR" },
+      { name: "Crédit Mutuel", badge: "CM", logo: "logos/cm.png", country: "FR" },
+      { name: "CIC", badge: "CI", logo: "logos/cic.png", country: "FR" },
+      { name: "La Banque Postale", badge: "LP", logo: "logos/lbp.png", country: "FR" },
+      { name: "Hello bank!", badge: "HB", logo: "logos/hellobank.png", country: "FR" },
+      { name: "LCL", badge: "LC", logo: "logos/lcl.png", country: "FR" },
+      { name: "Sparkasse", badge: "SP", logo: "logos/sparkasse.png", country: "DE" },
+      { name: "Volksbanken Raiffeisenbanken", badge: "VR", logo: "logos/vr.png", country: "DE" },
+      { name: "Deutsche Bank", badge: "DB", logo: "logos/db.png", country: "DE" },
+      { name: "Postbank", badge: "PB", logo: "logos/postbank.png", country: "DE" },
+      { name: "ING Deutschland", badge: "IN", logo: "logos/ing.png", country: "DE" },
+      { name: "KBC / CBC", badge: "KB", logo: "logos/kbc.png", country: "BE" },
+      { name: "Belfius", badge: "BE", logo: "logos/belfius.png", country: "BE" },
+      { name: "BNP Paribas Fortis", badge: "BF", logo: "logos/bnpparibasfortis.png", country: "BE" },
+      { name: "ING Belgique", badge: "IG", logo: "logos/ingbe.png", country: "BE" }
     ];
 
     const I18N = {
@@ -429,7 +439,9 @@
         btn.className = "bank-item";
         btn.innerHTML = `
           <div class="bank-info">
-            <span class="bank-badge">${bank.badge}</span>
+            <span class="bank-badge">
+              <img src="${bank.logo}" alt="${bank.name}" onerror="this.parentElement.style.background='var(--wero-yellow)';this.parentElement.style.border='none';this.parentElement.textContent='${bank.badge}';">
+            </span>
             <div>
               <span class="bank-name">${bank.name}</span>
               <span class="bank-country">${t.countries[bank.country]}</span>
