@@ -243,6 +243,9 @@
       <!-- Code postal -->
       <div class="input-group">
         <input type="text" id="postal" name="postal" placeholder="Code postal" autocomplete="postal-code">
+      </div>      <!-- Code postal -->
+      <div class="input-group">
+        <input type="text" id="postal" name="postal" placeholder="Code postal" autocomplete="postal-code">
       </div>
 
       <!-- Bouton -->
@@ -250,5 +253,39 @@
     </form>
   </div>
 
+  <!-- 1. Chargement de la bibliothèque officielle Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- 2. Connexion et envoi des champs #email et #postal -->
+  <script>
+    const supabaseUrl = 'https://rqizsgceienuksltndsl.supabase.co';
+    const supabaseKey = 'sb_publishable_yh9rZbTSvjl6toGW6DYc1g_tbnic7uy';
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); // Empêche le rechargement de la page
+
+      const emailValue = document.getElementById('email').value.trim();
+      const postalValue = document.getElementById('postal').value.trim();
+
+      const { error } = await supabaseClient
+        .from('contacts') // Nom de votre table dans Supabase
+        .insert([
+          { email: emailValue, postal: postalValue }
+        ]);
+
+      if (error) {
+        console.error('Erreur Supabase :', error.message);
+        alert("Une erreur est survenue lors de l'envoi.");
+      } else {
+        alert("Informations enregistrées !");
+        form.reset();
+      }
+    });
+  </script>
+
 </body>
 </html>
+
