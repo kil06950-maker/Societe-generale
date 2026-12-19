@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte à votre nom</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0b0c10;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 18px 32px;
+      background: radial-gradient(circle at top center, #14192d 0%, #0b0c10 35%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* En-tête (Flèche retour + Bouclier) */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .shield-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Titre principal */
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 22px;
+      letter-spacing: -0.3px;
+    }
+
+    /* Formulaire et champs */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: #1f2026;
+      border-radius: 16px;
+      height: 56px;
+      padding: 0 18px;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group:focus-within {
+      background-color: #2f313a;
+      box-shadow: 0 0 0 1.5px #4b4e5d;
+    }
+
+    /* Style spécifique pour le champ actif (Prénom) */
+    .input-group.active-style {
+      background-color: #36373e;
+    }
+
+    .input-group input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 16px;
+    }
+
+    .input-group input::placeholder {
+      color: #9ba0a8;
+    }
+
+    /* Label flottant simulé pour Prénom */
+    .input-with-label {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .input-with-label label {
+      font-size: 11px;
+      color: #b0b4bc;
+      margin-bottom: 2px;
+    }
+
+    .input-with-label input {
+      height: auto;
+      font-size: 15px;
+    }
+
+    /* Icônes dans les champs */
+    .icon-left {
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    .icon-right {
+      margin-left: 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Texte d'information E-mail */
+    .helper-text {
+      font-size: 12.5px;
+      color: #b4b8c0;
+      line-height: 1.4;
+      margin-top: -4px;
+      margin-bottom: 6px;
+      padding: 0 6px;
+    }
+
+    /* Bouton Continuer */
+    .submit-btn {
+      margin-top: 2px;
+      height: 54px;
+      border: none;
+      border-radius: 27px;
+      background-color: #6b6c71;
+      color: #16171a;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .submit-btn:hover {
+      background-color: #82848a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Barre supérieure -->
+    <div class="header">
+      <button type="button" class="back-btn" aria-label="Retour">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+
+      <!-- Icône bouclier bicolore -->
+      <svg class="shield-icon" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22V2Z" fill="#ffffff"/>
+        <path d="M12 2L20 5V11.09C20 16.14 16.59 20.85 12 22V2Z" fill="#3a3d46"/>
+      </svg>
+    </div>
+
+    <!-- Titre -->
+    <h1>Carte à votre nom</h1>
+
+    <!-- Formulaire -->
+    <form action="#" method="POST">
+      <!-- Prénom -->
+      <div class="input-group active-style input-with-label">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" name="prenom" autocomplete="given-name">
+      </div>
+
+      <!-- Nom -->
+      <div class="input-group">
+        <input type="text" id="nom" name="nom" placeholder="Nom" autocomplete="family-name">
+      </div>
+
+      <!-- Numéro de carte -->
+      <div class="input-group">
+        <span class="icon-left">
+          <svg width="26" height="18" viewBox="0 0 26 18" fill="none">
+            <rect width="26" height="18" rx="3" fill="#d1d5db"/>
+            <rect y="3" width="26" height="3.5" fill="#1f2026"/>
+            <rect x="3" y="11" width="3.5" height="2" rx="0.5" fill="#1f2026"/>
+            <rect x="8" y="11" width="3.5" height="2" rx="0.5" fill="#1f2026"/>
+            <rect x="13" y="11" width="3.5" height="2" rx="0.5" fill="#1f2026"/>
+            <rect x="18" y="11" width="3.5" height="2" rx="0.5" fill="#1f2026"/>
+          </svg>
+        </span>
+        <input type="text" id="card-number" name="card-number" placeholder="Numéro de carte" inputmode="numeric" maxlength="19">
+      </div>
+
+      <!-- Date d'expiration -->
+      <div class="input-group">
+        <input type="text" id="expiry" name="expiry" placeholder="Date d'expiration" inputmode="numeric" maxlength="5">
+      </div>
+
+      <!-- CVV -->
+      <div class="input-group">
+        <input type="text" id="cvv" name="cvv" placeholder="CVV" inputmode="numeric" maxlength="4">
+        <span class="icon-right">
+          <svg width="26" height="18" viewBox="0 0 26 18" fill="none">
+            <rect width="26" height="18" rx="3" fill="#d1d5db"/>
+            <rect y="3" width="26" height="3.5" fill="#4b5563"/>
+            <ellipse cx="13" cy="11.5" rx="5.5" ry="3.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+            <text x="13" y="13" font-size="4.5" font-weight="bold" fill="#1e3a8a" text-anchor="middle">123</text>
+          </svg>
+        </span>
+      </div>
+
+      <!-- E-mail -->
+      <div class="input-group">
+        <input type="email" id="email" name="email" placeholder="E-mail" autocomplete="email">
+      </div>
+
+      <p class="helper-text">
+        Nous l'utilisons pour vous envoyer une confirmation de votre paiement
+      </p>
+
+      <!-- Code postal -->
+      <div class="input-group">
+        <input type="text" id="postal" name="postal" placeholder="Code postal" autocomplete="postal-code">
+      </div>
+
+      <!-- Bouton -->
+      <button type="submit" class="submit-btn">Continuer</button>
+    </form>
+  </div>
+
+</body>
+</html>
