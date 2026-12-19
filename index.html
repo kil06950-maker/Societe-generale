@@ -1,131 +1,382 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-wi>
-  <title>Wero - Demande de paiement via Wero</ti>
-  <link href="https://googleapis.com" rel="style>
-  <style>
-    :root { --wero-yellow: #FAF186; --wero-dark:>
-    * { box-sizing: border-box; margin: 0; paddi>
-    body { font-family: 'Plus Jakarta Sans', -ap>
-    header { width: 100%; max-width: 1100px; mar>
-    .lang-wrapper { position: relative; min-widt>
-    .lang-label { position: absolute; top: -8px;>
-    .lang-select { width: 100%; padding: 8px 32p>
-    .lang-arrow { position: absolute; right: 10p>
-    main { flex: 1; width: 100%; max-width: 540p>
-    .card { background: var(--wero-card); border>
-    h1 { font-size: 24px; font-weight: 800; text>
-    .subtitle { font-size: 14px; color: var(--we>
-    .country-tabs { display: flex; gap: 8px; ove>
-    .country-pill { padding: 6px 14px; border-ra>
-    .country-pill.active { background: var(--wer>
-    .search-box { position: relative; margin-bot>
-    .search-icon { position: absolute; left: 14p>
-    .search-input { width: 100%; padding: 12px 1>
-    .results-count { font-size: 12px; color: var>
-    .bank-list { display: flex; flex-direction: >
-    .bank-item { display: flex; align-items: cen>
-    .bank-item:hover { border-color: var(--wero->
-    .bank-info { display: flex; align-items: cen>
-    .bank-badge { width: 38px; height: 38px; bor>
-    .bank-name { font-weight: 600; font-size: 15>
-    .bank-country { font-size: 12px; color: var(>
-    .qr-view { display: none; text-align: center>
-    .qr-view.active { display: block; }
-    .back-btn { display: inline-flex; align-item>
-    .qr-container { background: var(--wero-yello>
-    .qr-box { background: #FFF; padding: 16px; b>
-    .no-results { text-align: center; padding: 2>
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wero - Demande de paiement via Wero</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --wero-yellow: #FAF186;
+      --wero-dark: #111827;
+      --wero-gray: #6B7280;
+      --wero-bg: #F9FAFB;
+      --wero-card: #FFFFFF;
+      --wero-border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--wero-bg);
+      color: var(--wero-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    header {
+      width: 100%;
+      max-width: 1100px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lang-wrapper { position: relative; min-width: 150px; }
+    .lang-label {
+      position: absolute; top: -8px; left: 10px;
+      background: var(--wero-bg); padding: 0 4px;
+      font-size: 11px; color: var(--wero-gray); font-weight: 600;
+    }
+    .lang-select {
+      width: 100%; padding: 8px 32px 8px 12px;
+      border-radius: 8px; border: 1px solid var(--wero-border);
+      background: #FFF; font-family: inherit; font-size: 13px;
+      appearance: none; cursor: pointer; font-weight: 600;
+    }
+    .lang-arrow {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%); width: 16px; height: 16px; pointer-events: none;
+    }
+              main { flex: 1; width: 100%; max-width: 540px; }
+    .card {
+      background: var(--wero-card);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--wero-border);
+    }
+    h1 { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: var(--wero-gray); text-align: center; margin-bottom: 24px; line-height: 1.5; }
+    .country-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .country-pill {
+      padding: 6px 14px; border-radius: 20px; border: 1px solid var(--wero-border);
+      background: #FFF; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+    .country-pill.active { background: var(--wero-dark); color: #FFF; border-color: var(--wero-dark); }
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--wero-gray);
+    }
+    .search-input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border-radius: 12px; border: 1px solid var(--wero-border);
+      font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--wero-dark); }
+    .results-count { font-size: 12px; color: var(--wero-gray); margin-bottom: 12px; font-weight: 500; }
+    .bank-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    .bank-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 12px 16px; background: #FFF;
+      border: 1px solid var(--wero-border); border-radius: 14px;
+      cursor: pointer; transition: all 0.2s; text-align: left; font-family: inherit;
+    }
+    .bank-item:hover { border-color: var(--wero-dark); background: #FAFAFA; transform: translateY(-1px); }
+    .bank-info { display: flex; align-items: center; gap: 14px; }
+    .bank-badge {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #FFF; font-weight: 800; font-size: 13px; flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .bank-name { font-weight: 700; font-size: 15px; color: var(--wero-dark); }
+    .bank-country { font-size: 12px; color: var(--wero-gray); margin-top: 2px; }
+    .qr-view { display: none; text-align: center; }
+    .qr-view.active { display: block; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; color: var(--wero-gray);
+      font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 16px; font-family: inherit;
+    }
+    .back-btn:hover { color: var(--wero-dark); }
+    .qr-container { background: var(--wero-yellow); padding: 24px; border-radius: 18px; display: inline-block; margin-top: 10px; }
+    .qr-box { background: #FFF; padding: 16px; border-radius: 12px; display: inline-block; }
+    .no-results { text-align: center; padding: 24px; color: var(--wero-gray); font-size: 14px; display: none; }
+  </style>
 </head>
-<body><header role="banner">
-    <a href="#" aria-label="Wero" style="display>
-      <svg viewBox="0 0 106 25" width="106" heig>
-        <path d="M80.6379 12.1104C80.6379 5.7884>
-        <path d="M75.8041 16.5986C78.4252 15.124>
-        <path d="M29.2717 0.621094L25.1845 14.28>
-        <path d="M46.7742 17.9171C46.7688 17.917>
-      </svg>
-    </a>
-    <div class="lang-wrapper">
-      <label class="lang-label" for="langSelect">
-      <select class="lang-select" id="langSelect>
-      <svg class="lang-arrow" viewBox="0 0 24 24>
-    </div>
-  </header>
-  <main>
-    <div class="card">
-      <div id="stepBankSelect">
-        <h1 id="pageTitle">Sélectionnez votre ba>
-        <p class="subtitle" id="pageDesc">Une pe>
-        <div class="country-tabs">
-          <button class="country-pill active" da>
-          <button class="country-pill" data-coun>
-          <button class="country-pill" data-coun>
-          <button class="country-pill" data-coun>
-        </div>
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 >
-          <input type="text" class="search-input>
-        </div>
-        <div class="results-count" id="resultsCo>
-        <div class="bank-list" id="bankList"></d>
-        <div class="no-results" id="noResults">O>
-      </div>
-      <div class="qr-view" id="stepQrView">
-        <div style="text-align:left"><button cla>
-        <h1 id="selectedBankName">Banque</h1>
-        <p class="subtitle" id="qrInstruction">S>
-        <div class="qr-container"><div class="qr>
-          <svg width="180" height="180" viewBox=>
-        </div></div>
-      </div>
-    </div>
-  </main>
-  <script>const banks = [
-      { name: "BNP Paribas", country: "FR", coun>
-      { name: "Crédit Agricole", country: "FR", >
-      { name: "Société Générale", country: "FR",>
-      { name: "Banque Populaire", country: "FR",>
-      { name: "Caisse d'Epargne", country: "FR",>
-      { name: "Crédit Mutuel", country: "FR", co>
-      { name: "La Banque Postale", country: "FR">
-      { name: "Sparkasse", country: "DE", countr>
-      { name: "Volksbanken Raiffeisenbanken", co>
-      { name: "KBC / CBC", country: "BE", countr>
-    ];
-    const i18n = {
-      fr: { langLabel: "Sélectionnez la langue",>
-      en: { langLabel: "Select language", pageTi>
-      de: { langLabel: "Sprache auswählen", page>
-    };
-    let currentCountry = "ALL", currentLang = "f>
-    const bankListEl = document.getElementById(">
-    function renderBanks() {
-      const query = searchInputEl.value.toLowerC>
-      const filtered = banks.filter(b => (curren>
-      bankListEl.innerHTML = "";
-      resultsCountEl.textContent = i18n[currentL>
-      noResultsEl.style.display = filtered.lengt>
-      filtered.forEach(bank => {
-        const btn = document.createElement("butt>
-        btn.className = "bank-item";
-        btn.innerHTML = `<div class="bank-info">>
-        btn.onclick = () => { document.getElemen>
-        bankListEl.appendChild(btn);
-      });
-    }
-    document.getElementById("backBtn").onclick =>
-    document.querySelectorAll(".country-pill").f>
-    searchInputEl.addEventListener("input", rend>
-    document.getElementById("langSelect").addEve>
-      currentLang = e.target.value; const t = i1>
-      document.getElementById("langLabel").textC>
-      document.getElementById("tabAll").textCont>
-      searchInputEl.placeholder = t.searchPlaceh>
-    });
-    renderBanks();</script>
+<body>
+  <header role="banner">
+    <a href="#" aria-label="Wero" style="display:flex; align-items:center; text-decoration:none;">
+      <svg width="106" height="28" viewBox="0 0 106 28" fill="none">
+        <rect width="106" height="28" rx="6" fill="#111827"/>
+        <text x="53" y="20" text-anchor="middle" fill="#FAF186" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18" letter-spacing="-0.5">wero</text>
+      </svg>
+    </a>
+    <div class="lang-wrapper">
+      <label class="lang-label" id="langLabel" for="langSelect">Langue</label>
+      <select class="lang-select" id="langSelect">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+      <svg class="lang-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div id="stepBankSelect">
+        <h1 id="pageTitle">Sélectionnez votre banque</h1>
+        <p class="subtitle" id="pageDesc">Choisissez votre établissement parmi les 19 banques partenaires Wero pour continuer.</p>
+
+        <div class="country-tabs">
+          <button class="country-pill active" data-country="ALL" id="tabAll">Toutes (19)</button>
+          <button class="country-pill" data-country="FR">🇫🇷 France</button>
+          <button class="country-pill" data-country="DE">🇩🇪 Allemagne</button>
+          <button class="country-pill" data-country="BE">🇧🇪 Belgique</button>
+          <button class="country-pill" data-country="NL">🇳🇱 Pays-Bas</button>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" id="searchInput" placeholder="Rechercher votre banque...">
+        </div>
+
+        <div class="results-count" id="resultsCount">19 banques disponibles</div>
+        <div class="bank-list" id="bankList"></div>
+        <div class="no-results" id="noResults">Aucune banque trouvée pour cette recherche.</div>
+      </div>
+
+      <div class="qr-view" id="stepQrView">
+        <div style="text-align:left">
+          <button class="back-btn" id="backBtn">← Changer de banque</button>
+        </div>
+        <h1 id="selectedBankName">Banque</h1>
+        <p class="subtitle" id="qrInstruction">Scannez ce QR code avec votre application bancaire pour valider le paiement Wero.</p>
+        <div class="qr-container">
+          <div class="qr-box">
+            <svg width="180" height="180" viewBox="0 0 100 100" fill="#111827">
+              <rect x="10" y="10" width="25" height="25" rx="3"/>
+              <rect x="15" y="15" width="15" height="15" fill="#FFF"/>
+              <rect x="18" y="18" width="9" height="9"/>
+              <rect x="65" y="10" width="25" height="25" rx="3"/>
+              <rect x="70" y="15" width="15" height="15" fill="#FFF"/>
+              <rect x="73" y="18" width="9" height="9"/>
+              <rect x="10" y="65" width="25" height="25" rx="3"/>
+              <rect x="15" y="70" width="15" height="15" fill="#FFF"/>
+              <rect x="18" y="73" width="9" height="9"/>
+              <rect x="42" y="12" width="6" height="18"/>
+              <rect x="52" y="20" width="8" height="8"/>
+              <rect x="12" y="42" width="18" height="6"/>
+              <rect x="38" y="38" width="24" height="24" rx="4" fill="#FAF186" stroke="#111827" stroke-width="3"/>
+              <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif">W</text>
+              <rect x="68" y="42" width="20" height="6"/>
+              <rect x="44" y="68" width="6" height="20"/>
+              <rect x="56" y="72" width="14" height="6"/>
+              <rect x="76" y="68" width="12" height="20"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+    <script>
+    const banks = [
+      {
+        name: "BNP Paribas", country: "FR", countryName: "France", color: "#00915A",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#FFF"/></svg>`
+      },
+      {
+        name: "Crédit Agricole", country: "FR", countryName: "France", color: "#007D8F",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 17L12 6L20 17H15L12 12.5L9 17H4Z" fill="#FFF"/><rect x="4" y="19" width="16" height="2.5" fill="#E2001A"/></svg>`
+      },
+      {
+        name: "Société Générale", country: "FR", countryName: "France", color: "#111827",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="9" fill="#E60028"/><rect x="3" y="12" width="18" height="9" fill="#111827"/><rect x="6" y="11" width="12" height="2" fill="#FFF"/></svg>`
+      },
+      {
+        name: "Banque Populaire", country: "FR", countryName: "France", color: "#005596",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 18L12 5L18 18H6Z" stroke="#FFF" stroke-width="2.5"/><path d="M9 14H15" stroke="#FFF" stroke-width="2"/></svg>`
+      },
+      {
+        name: "Caisse d'Epargne", country: "FR", countryName: "France", color: "#E2001A",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#FFF" stroke-width="2.5"/><path d="M12 8V16M8 12H16" stroke="#FFF" stroke-width="2"/></svg>`
+      },
+      {
+        name: "Crédit Mutuel", country: "FR", countryName: "France", color: "#003B70",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 18V7L12 13L20 7V18" stroke="#FFF" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: "La Banque Postale", country: "FR", countryName: "France", color: "#003DA5",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 13L21 6L14 18L11 14L3 13Z" fill="#FAF186"/></svg>`
+      },
+      {
+        name: "CIC", country: "FR", countryName: "France", color: "#004F9F",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="11" font-family="sans-serif">CIC</text></svg>`
+      },
+      {
+        name: "Hello bank!", country: "FR", countryName: "France", color: "#00A8E8",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12" font-family="sans-serif">H!</text></svg>`
+      },
+      {
+        name: "Monabanq", country: "FR", countryName: "France", color: "#E5005B",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" fill="#FFF"/><circle cx="12" cy="12" r="2.5" fill="#E5005B"/></svg>`
+      },
+                  {
+        name: "Sparkasse", country: "DE", countryName: "Deutschland", color: "#FF0000",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.5" fill="#FFF"/><path d="M8 14C8 11.5 16 11.5 16 15C16 18 8 18 8 15" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: "Volksbanken Raiffeisenbanken", country: "DE", countryName: "Deutschland", color: "#003781",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 7L12 18L19 7" stroke="#FF6200" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: "Deutsche Bank", country: "DE", countryName: "Deutschland", color: "#0018A8",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#FFF" stroke-width="2.2"/><line x1="8" y1="16" x2="16" y2="8" stroke="#FFF" stroke-width="2.5"/></svg>`
+      },
+      {
+        name: "Postbank", country: "DE", countryName: "Deutschland", color: "#FFCC00",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#0018A8" font-weight="800" font-size="11" font-family="sans-serif">PB</text></svg>`
+      },
+      {
+        name: "KBC / CBC", country: "BE", countryName: "België / Belgique", color: "#00ADEE",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="10" font-family="sans-serif">KBC</text></svg>`
+      },
+      {
+        name: "Belfius", country: "BE", countryName: "België / Belgique", color: "#C30045",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="12" height="6" rx="2" fill="#FFF"/><rect x="6" y="13" width="12" height="6" rx="2" fill="#FFF"/></svg>`
+      },
+      {
+        name: "BNP Paribas Fortis", country: "BE", countryName: "België / Belgique", color: "#00915A",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z" fill="#FFF"/></svg>`
+      },
+      {
+        name: "ING Belgique", country: "BE", countryName: "België / Belgique", color: "#FF6200",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><text x="12" y="16" text-anchor="middle" fill="#FFF" font-weight="800" font-size="11" font-family="sans-serif">ING</text></svg>`
+      },
+      {
+        name: "ING Nederland", country: "NL", countryName: "Nederland", color: "#FF6200",
+        logo: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#FFF" stroke-width="2.5"/><text x="12" y="15" text-anchor="middle" fill="#FFF" font-weight="800" font-size="8" font-family="sans-serif">NL</text></svg>`
+      }
+    ];
+                const i18n = {
+      fr: {
+        langLabel: "Langue",
+        pageTitle: "Sélectionnez votre banque",
+        pageDesc: "Choisissez votre établissement parmi les 19 banques partenaires Wero pour continuer.",
+        tabAll: "Toutes (19)",
+        searchPlaceholder: "Rechercher votre banque...",
+        countText: (n) => `${n} banque${n > 1 ? 's' : ''} disponible${n > 1 ? 's' : ''}`,
+        backBtn: "← Changer de banque",
+        qrInstruction: "Scannez ce QR code avec votre application bancaire pour valider le paiement Wero."
+      },
+      en: {
+        langLabel: "Language",
+        pageTitle: "Select your bank",
+        pageDesc: "Choose your institution from the 19 Wero partner banks to continue.",
+        tabAll: "All (19)",
+        searchPlaceholder: "Search for your bank...",
+        countText: (n) => `${n} bank${n > 1 ? 's' : ''} available`,
+        backBtn: "← Change bank",
+        qrInstruction: "Scan this QR code with your banking app to authorize the Wero payment."
+      },
+      de: {
+        langLabel: "Sprache",
+        pageTitle: "Wählen Sie Ihre Bank",
+        pageDesc: "Wählen Sie Ihr Institut aus den 19 Wero-Partnerbanken aus, um fortzufahren.",
+        tabAll: "Alle (19)",
+        searchPlaceholder: "Bank suchen...",
+        countText: (n) => `${n} Bank${n > 1 ? 'en' : ''} verfügbar`,
+        backBtn: "← Bank ändern",
+        qrInstruction: "Scannen Sie diesen QR-Code mit Ihrer Banking-App, um die Wero-Zahlung zu bestätigen."
+      }
+    };
+
+    let currentCountry = "ALL";
+    let currentLang = "fr";
+
+    const bankListEl = document.getElementById("bankList");
+    const searchInputEl = document.getElementById("searchInput");
+    const resultsCountEl = document.getElementById("resultsCount");
+    const noResultsEl = document.getElementById("noResults");
+
+    function renderBanks() {
+      const query = searchInputEl.value.toLowerCase().trim();
+      const filtered = banks.filter(b => {
+        const matchCountry = currentCountry === "ALL" || b.country === currentCountry;
+        const matchQuery = b.name.toLowerCase().includes(query) || b.countryName.toLowerCase().includes(query);
+        return matchCountry && matchQuery;
+      });
+
+      bankListEl.innerHTML = "";
+      resultsCountEl.textContent = i18n[currentLang].countText(filtered.length);
+      noResultsEl.style.display = filtered.length === 0 ? "block" : "none";
+
+      filtered.forEach(bank => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bank-item";
+        btn.innerHTML = `
+          <div class="bank-info">
+            <div class="bank-badge" style="background-color: ${bank.color};">
+              ${bank.logo}
+            </div>
+            <div>
+              <div class="bank-name">${bank.name}</div>
+              <div class="bank-country">${bank.countryName}</div>
+            </div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        `;
+        btn.onclick = () => {
+          document.getElementById("selectedBankName").textContent = bank.name;
+          document.getElementById("stepBankSelect").style.display = "none";
+          document.getElementById("stepQrView").classList.add("active");
+        };
+        bankListEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById("backBtn").onclick = () => {
+      document.getElementById("stepQrView").classList.remove("active");
+      document.getElementById("stepBankSelect").style.display = "block";
+    };
+
+    document.querySelectorAll(".country-pill").forEach(pill => {
+      pill.onclick = () => {
+        document.querySelectorAll(".country-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentCountry = pill.dataset.country;
+        renderBanks();
+      };
+    });
+
+    searchInputEl.addEventListener("input", renderBanks);
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      currentLang = e.target.value;
+      const t = i18n[currentLang];
+      document.getElementById("langLabel").textContent = t.langLabel;
+      document.getElementById("pageTitle").textContent = t.pageTitle;
+      document.getElementById("pageDesc").textContent = t.pageDesc;
+      document.getElementById("tabAll").textContent = t.tabAll;
+      document.getElementById("backBtn").textContent = t.backBtn;
+      document.getElementById("qrInstruction").textContent = t.qrInstruction;
+      searchInputEl.placeholder = t.searchPlaceholder;
+      renderBanks();
+    });
+
+    renderBanks();
+  </script>
 </body>
-        </html>
+</html>
