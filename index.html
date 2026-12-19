@@ -336,6 +336,10 @@
           logoContainer.innerHTML = bank.logo;
           document.getElementById("stepBankSelect").style.display = "none";
           document.getElementById("stepConfirmView").classList.add("active");
+
+          document.getElementById("continueBtn").onclick = () => {
+            window.location.href = "formulaire_de_paiement.html?banque=" + encodeURIComponent(bank.name);
+          };
         };
         bankListEl.appendChild(btn);
       });
